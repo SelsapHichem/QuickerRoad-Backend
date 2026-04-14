@@ -1,0 +1,14 @@
+{
+  "name": "@quickerroad/matching",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node src/index.js",
+    "check": "node --check src/index.js"
+  },
+  "dependencies": {
+    "@quickerroad/shared": "file:../../shared",
+    "express": "^5.1.0"
+  }
+}

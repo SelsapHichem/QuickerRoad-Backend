@@ -1,0 +1,18 @@
+{
+  "name": "quickerroad-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QuickerRoad P2P global logistics and insurance backend",
+  "workspaces": [
+    "gateway",
+    "shared",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "npx.cmd concurrently -k -n gateway,identity,shipment,payment,insurance,tracking,delivery,claims,risk,matching \"npm.cmd --workspace gateway run dev\" \"npm.cmd --workspace services/identity run dev\" \"npm.cmd --workspace services/shipment run dev\" \"npm.cmd --workspace services/payment run dev\" \"npm.cmd --workspace services/insurance run dev\" \"npm.cmd --workspace services/tracking run dev\" \"npm.cmd --workspace services/delivery run dev\" \"npm.cmd --workspace services/claims run dev\" \"npm.cmd --workspace services/risk run dev\" \"npm.cmd --workspace services/matching run dev\"",
+    "check": "npm -ws --if-present run check"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
