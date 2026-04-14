@@ -1,0 +1,246 @@
+[
+  {
+    "step": "health.identity",
+    "ok": true
+  },
+  {
+    "step": "health.shipment",
+    "ok": true
+  },
+  {
+    "step": "health.payment",
+    "ok": true
+  },
+  {
+    "step": "health.insurance",
+    "ok": true
+  },
+  {
+    "step": "health.tracking",
+    "ok": true
+  },
+  {
+    "step": "health.delivery",
+    "ok": true
+  },
+  {
+    "step": "health.gateway",
+    "ok": true
+  },
+  {
+    "step": "identity.create_user.via_gateway",
+    "ok": true,
+    "status": 201,
+    "body": {
+      "user": {
+        "id": "usr_46036fbf-cb9e-402e-8d12-84b8d83bd4c2",
+        "email": "gateway_demo_1776190090687@quickerroad.local",
+        "role": "sender",
+        "passwordHint": 3,
+        "kycStatus": "PENDING",
+        "createdAt": "2026-04-14T18:08:10.805Z"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfNDYwMzZmYmYtY2I5ZS00MDJlLThkMTItODRiOGQ4M2JkNGMyIiwicm9sZSI6InNlbmRlciIsImVtYWlsIjoiZ2F0ZXdheV9kZW1vXzE3NzYxOTAwOTA2ODdAcXVpY2tlcnJvYWQubG9jYWwiLCJpYXQiOjE3NzYxOTAwOTAsImV4cCI6MTc3NjIzMzI5MH0.AVqboD08uj6ET1TElgyXbU80vR4mX-hD58CqxnAJYUs"
+    }
+  },
+  {
+    "step": "shipment.create.via_gateway",
+    "ok": true,
+    "status": 201,
+    "body": {
+      "id": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "origin": "Paris",
+      "destination": "Lagos",
+      "senderId": "usr_46036fbf-cb9e-402e-8d12-84b8d83bd4c2",
+      "value": 12000,
+      "status": "CREATED",
+      "history": [
+        {
+          "status": "CREATED",
+          "at": "2026-04-14T18:08:10.833Z"
+        }
+      ],
+      "createdAt": "2026-04-14T18:08:10.833Z"
+    }
+  },
+  {
+    "step": "shipment.set_matched.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": {
+      "id": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "origin": "Paris",
+      "destination": "Lagos",
+      "senderId": "usr_46036fbf-cb9e-402e-8d12-84b8d83bd4c2",
+      "value": 12000,
+      "status": "MATCHED",
+      "history": [
+        {
+          "status": "CREATED",
+          "at": "2026-04-14T18:08:10.833Z"
+        },
+        {
+          "status": "MATCHED",
+          "at": "2026-04-14T18:08:10.854Z"
+        }
+      ],
+      "createdAt": "2026-04-14T18:08:10.833Z"
+    }
+  },
+  {
+    "step": "insurance.quote.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": {
+      "shipmentValue": 12000,
+      "premium": 120,
+      "currency": "USD"
+    }
+  },
+  {
+    "step": "payment.create.via_gateway",
+    "ok": true,
+    "status": 201,
+    "body": {
+      "id": "pay_31716f26-06ad-4bff-bd97-eaad3fdab641",
+      "shipmentId": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "amount": 1200,
+      "currency": "USD",
+      "status": "CREATED",
+      "createdAt": "2026-04-14T18:08:11.040Z"
+    }
+  },
+  {
+    "step": "payment.confirm.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": {
+      "id": "pay_31716f26-06ad-4bff-bd97-eaad3fdab641",
+      "shipmentId": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "amount": 1200,
+      "currency": "USD",
+      "status": "CONFIRMED",
+      "createdAt": "2026-04-14T18:08:11.040Z",
+      "confirmedAt": "2026-04-14T18:08:11.080Z"
+    }
+  },
+  {
+    "step": "shipment.set_in_transit.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": {
+      "id": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "origin": "Paris",
+      "destination": "Lagos",
+      "senderId": "usr_46036fbf-cb9e-402e-8d12-84b8d83bd4c2",
+      "value": 12000,
+      "status": "IN_TRANSIT",
+      "history": [
+        {
+          "status": "CREATED",
+          "at": "2026-04-14T18:08:10.833Z"
+        },
+        {
+          "status": "MATCHED",
+          "at": "2026-04-14T18:08:10.854Z"
+        },
+        {
+          "status": "FUNDED",
+          "at": "2026-04-14T18:08:11.104Z",
+          "reason": "payment.confirmed"
+        },
+        {
+          "status": "IN_TRANSIT",
+          "at": "2026-04-14T18:08:11.391Z"
+        }
+      ],
+      "createdAt": "2026-04-14T18:08:10.833Z",
+      "paymentId": "pay_31716f26-06ad-4bff-bd97-eaad3fdab641"
+    }
+  },
+  {
+    "step": "delivery.create_job.via_gateway",
+    "ok": true,
+    "status": 201,
+    "body": {
+      "id": "dlv_0fcaaada-fdf4-4bf3-9c72-f37b0aa6c100",
+      "shipmentId": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "courier": "DemoCourier",
+      "status": "SCHEDULED",
+      "createdAt": "2026-04-14T18:08:11.507Z"
+    }
+  },
+  {
+    "step": "delivery.complete_job.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": {
+      "id": "dlv_0fcaaada-fdf4-4bf3-9c72-f37b0aa6c100",
+      "shipmentId": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "courier": "DemoCourier",
+      "status": "COMPLETED",
+      "createdAt": "2026-04-14T18:08:11.507Z",
+      "completedAt": "2026-04-14T18:08:11.533Z"
+    }
+  },
+  {
+    "step": "shipment.final_state.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": {
+      "id": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+      "origin": "Paris",
+      "destination": "Lagos",
+      "senderId": "usr_46036fbf-cb9e-402e-8d12-84b8d83bd4c2",
+      "value": 12000,
+      "status": "DELIVERED",
+      "history": [
+        {
+          "status": "CREATED",
+          "at": "2026-04-14T18:08:10.833Z"
+        },
+        {
+          "status": "MATCHED",
+          "at": "2026-04-14T18:08:10.854Z"
+        },
+        {
+          "status": "FUNDED",
+          "at": "2026-04-14T18:08:11.104Z",
+          "reason": "payment.confirmed"
+        },
+        {
+          "status": "IN_TRANSIT",
+          "at": "2026-04-14T18:08:11.391Z"
+        },
+        {
+          "status": "DELIVERED",
+          "at": "2026-04-14T18:08:11.709Z",
+          "reason": "delivery.completed"
+        }
+      ],
+      "createdAt": "2026-04-14T18:08:10.833Z",
+      "paymentId": "pay_31716f26-06ad-4bff-bd97-eaad3fdab641"
+    }
+  },
+  {
+    "step": "tracking.events.via_gateway",
+    "ok": true,
+    "status": 200,
+    "body": [
+      {
+        "id": "trk_95c5ca7b-8884-49fb-8786-570ddc1fc683",
+        "shipmentId": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+        "status": "MATCHED",
+        "location": "SYSTEM_EVENT",
+        "recordedAt": "2026-04-14T18:08:10.910Z"
+      },
+      {
+        "id": "trk_245b82d5-8236-4719-b843-f1947323951c",
+        "shipmentId": "shp_180dfb7c-bb47-489e-a6e5-c746861e481c",
+        "status": "IN_TRANSIT",
+        "location": "SYSTEM_EVENT",
+        "recordedAt": "2026-04-14T18:08:11.394Z"
+      }
+    ]
+  }
+]

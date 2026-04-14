@@ -44,12 +44,32 @@ const routes = {
   '/matching': env.services.matching
 };
 
+function forwardJsonBody(proxyReq, req) {
+  if (!req.body || Object.keys(req.body).length === 0) {
+    return;
+  }
+  const body = JSON.stringify(req.body);
+  proxyReq.setHeader('Content-Type', 'application/json');
+  proxyReq.setHeader('Content-Length', Buffer.byteLength(body));
+  proxyReq.write(body);
+}
+
 for (const [route, target] of Object.entries(routes)) {
   app.use(route, createProxyMiddleware({
     target,
     changeOrigin: true,
-    pathRewrite: (path) => path.replace(route, ''),
+    pathRewrite: (path, req) => {
+      const original = req.originalUrl || path;
+      if (original.startsWith(route)) {
+        const rewritten = original.slice(route.length);
+        return rewritten || "/";
+      }
+      return path;
+    },
     on: {
+      proxyReq(proxyReq, req) {
+        forwardJsonBody(proxyReq, req);
+      },
       error(error, req, res) {
         logger.error('gateway', 'proxy failure', { route, target, error: error.message });
         res.writeHead(502, { 'Content-Type': 'application/json' });

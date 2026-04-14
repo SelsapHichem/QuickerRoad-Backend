@@ -1,0 +1,185 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/README.md b/README.md[m
+[1mindex da26f7f..367117c 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1,38 +1,27 @@[m
+ # QuickerRoad Backend[m
+ [m
+[31m-QuickerRoad Backend is a Node.js microservices platform for P2P global logistics and insurance workflows.  [m
+[31m-It is generated from the `autogen` specification in this repository and implemented as a runnable npm workspace monorepo.[m
+[31m-[m
+[31m-## What This Project Includes[m
+[31m-[m
+[31m-- API Gateway with per-route proxying and rate limiting.[m
+[31m-- Domain microservices:[m
+[31m-  - Identity[m
+[31m-  - Shipment[m
+[31m-  - Payment[m
+[31m-  - Insurance[m
+[31m-  - Tracking[m
+[31m-  - Delivery[m
+[31m-  - Claims[m
+[31m-  - Risk[m
+[31m-  - Matching[m
+[31m-- Shared core package for:[m
+[31m-  - Environment and service discovery[m
+[31m-  - Errors and middleware primitives[m
+[31m-  - File-backed repositories[m
+[31m-  - Auth helpers (JWT sign/verify)[m
+[31m-  - Shipment state machine[m
+[31m-  - Lightweight event bus (HTTP fan-out)[m
+[31m-- PM2 ecosystem file for local orchestration.[m
+[31m-- Progress tracking file: `PROJECT_PROGRESS.md`.[m
+[31m-[m
+[31m-## Repository Structure[m
+[32m+[m[32mQuickerRoad Backend is a Node.js microservices platform for P2P global logistics and insurance workflows. It is generated from the `autogen` specification and implemented as a runnable npm workspace monorepo.[m
+[32m+[m
+[32m+[m[32m## Overview[m
+[32m+[m
+[32m+[m[32mThis repository includes:[m
+[32m+[m
+[32m+[m[32m- API gateway (`gateway`) with route proxying and rate limiting[m
+[32m+[m[32m- Shared runtime package (`shared`) for env, auth, errors, IDs, state machine, file store, and event bus[m
+[32m+[m[32m- Nine domain services under `services/*`[m
+[32m+[m[32m- File-based local persistence in `data/*.json`[m
+[32m+[m[32m- PM2 process definition in `ecosystem.config.js`[m
+[32m+[m[32m- Progress tracker in `PROJECT_PROGRESS.md`[m
+[32m+[m[32m- Demo scripts in `scripts/`[m
+[32m+[m
+[32m+[m[32m## Repository Layout[m
+ [m
+ ```text[m
+ backend-QuickerRoad/[m
+[31m-  autogen/                  # Original generation artifacts[m
+[31m-  gateway/                  # API gateway service[m
+[31m-  shared/                   # Shared runtime package used by all services[m
+[32m+[m[32m  autogen/                         # Source generation artifacts[m
+[32m+[m[32m  data/                            # JSON persistence files[m
+[32m+[m[32m  gateway/                         # API gateway[m
+[32m+[m[32m  scripts/                         # Demo and utility scripts[m
+   services/[m
+     identity/[m
+     shipment/[m
+[36m@@ -43,66 +32,70 @@[m [mbackend-QuickerRoad/[m
+     claims/[m
+     risk/[m
+     matching/[m
+[31m-  data/                     # JSON data files created at runtime[m
+[31m-  PROJECT_PROGRESS.md       # Sequential execution + feedback log[m
+[31m-  ecosystem.config.js       # PM2 process map[m
+[32m+[m[32m  shared/                          # Shared runtime package[m
+[32m+[m[32m  .env.example[m
+[32m+[m[32m  ecosystem.config.js[m
+[32m+[m[32m  PROJECT_PROGRESS.md[m
+[32m+[m[32m  README.md[m
+ ```[m
+ [m
+[31m-## Architecture Notes[m
+[32m+[m[32m## Architecture[m
+[32m+[m
+[32m+[m[32m### Gateway[m
+ [m
+[31m-### 1) API Gateway[m
+[32m+[m[32mGateway entrypoint: `gateway/src/index.js`.[m
+ [m
+[31m-Gateway entrypoint is `gateway/src/index.js`.[m
+[32m+[m[32mFeatures:[m
+ [m
+[31m-- Exposes `/health`.[m
+[31m-- Proxies:[m
+[31m-  - `/identity` -> Identity service[m
+[31m-  - `/shipment` -> Shipment service[m
+[31m-  - `/payment` -> Payment service[m
+[31m-  - `/insurance` -> Insurance service[m
+[31m-  - `/tracking` -> Tracking service[m
+[31m-  - `/delivery` -> Delivery service[m
+[31m-  - `/claims` -> Claims service[m
+[31m-  - `/risk` -> Risk service[m
+[31m-  - `/matching` -> Matching service[m
+[31m-- Applies request rate limiting.[m
+[32m+[m[32m- `GET /health` endpoint[m
+[32m+[m[32m- Proxy routes:[m
+[32m+[m[32m  - `/identity`[m
+[32m+[m[32m  - `/shipment`[m
+[32m+[m[32m  - `/payment`[m
+[32m+[m[32m  - `/insurance`[m
+[32m+[m[32m  - `/tracking`[m
+[32m+[m[32m  - `/delivery`[m
+[32m+[m[32m  - `/claims`[m
+[32m+[m[32m  - `/risk`[m
+[32m+[m[32m  - `/matching`[m
+[32m+[m[32m- Request rate limiting[m
+[32m+[m[32m- JSON body forwarding for proxied write requests[m
+[32m+[m[32m- Stable path rewriting from gateway prefixes to service-internal paths[m
+ [m
+[31m-### 2) Shared Core[m
+[32m+[m[32m### Shared Core[m
+ [m
+[31m-Shared package entrypoint is `shared/src/index.js`.[m
+[32m+[m[32mShared entrypoint: `shared/src/index.js`.[m
+ [m
+[31m-Core responsibilities:[m
+[32m+[m[32mMain capabilities:[m
+ [m
+[31m-- Consistent env loading (`.env` / fallback defaults).[m
+[31m-- Error handling with service-aware payloads.[m
+[31m-- File-based persistence for local development.[m
+[31m-- Shipment lifecycle validation:[m
+[32m+[m[32m- `.env` loading with defaults and service URL/port discovery[m
+[32m+[m[32m- Standardized error payloads and middleware[m
+[32m+[m[32m- JWT signing and auth middleware[m
+[32m+[m[32m- Deterministic ID creation helpers[m
+[32m+[m[32m- File-backed repository abstraction (`FileStore`)[m
+[32m+[m[32m- Shipment lifecycle transition guard:[m
+   - `CREATED -> MATCHED -> FUNDED -> IN_TRANSIT -> DELIVERED -> VERIFIED -> CLOSED`[m
+[31m-- Event publishing across services via internal HTTP callbacks.[m
+[31m-[m
+[31m-### 3) Event Flow (Implemented)[m
+[31m-[m
+[31m-- Payment confirmation emits `payment.confirmed`.[m
+[31m-- Shipment service consumes that event on:[m
+[31m-  - `POST /internal/events/payment-confirmed`[m
+[31m-- Shipment status updates emit `shipment.status_changed`.[m
+[31m-- Tracking service consumes that event on:[m
+[31m-  - `POST /internal/events/shipment-status-changed`[m
+[31m-- Delivery completion emits `delivery.completed`.[m
+[31m-- Shipment service consumes that event on:[m
+[31m-  - `POST /internal/events/delivery-completed`[m
+[31m-[m
+[31m-## Service Responsibilities[m
+[31m-[m
+[31m-- `identity`: user registration, basic KYC state updates, JWT issuance.[m
+[31m-- `shipment`: shipment creation, retrieval, status transitions with state enforcement.[m
+[31m-- `payment`: payment creation and confirmation.[m
+[31m-- `insurance`: quote calculation and policy creation.[m
+[31m-- `tracking`: tracking timeline and internal event logging.[m
+[31m-- `delivery`: delivery job scheduling and completion signal.[m
+[31m-- `claims`: claim creation and status updates.[m
+[31m-- `risk`: risk assessment scoring and level classification.[m
+[31m-- `matching`: carrier-shipment match proposals and acceptance.[m
+[32m+[m[32m- Lightweight event publish helper for service-to-service callbacks[m
+[32m+[m
+[32m+[m[32m### Event-Driven Flows[m
+[32m+[m
+[32m+[m[32mImplemented flow highlights:[m
+[32m+[m
+[32m+[m[32m- `payment.confirmed` event updates shipment state (`MATCHED -> FUNDED`)[m
+[32m+[m[32m- `shipment.status_changed` event creates tracking system events[m
+[32m+[m[32m- `delivery.completed` event updates shipment state (`IN_TRANSIT -> DELIVERED`)[m
+[32m+[m
+[32m+[m[32m## Services[m
+[32m+[m
+[32m+[m[32m- `identity`: user registration, token issuance, KYC status patching[m
+[32m+[m[32m- `shipment`: shipment CRUD, state transitions, event consumers[m
+[32m+[m[32m- `payment`: payment creation and confirmation publisher[m
+[32m+[m[32m- `insurance`: quote and policy operations[m
+[32m+[m[32m- `tracking`: manual + internal shipment event timeline[m
+[32m+[m[32m- `delivery`: delivery job scheduling and completion publisher[m
+[32m+[m[32m- `claims`: claims creation and lifecycle updates[m
+[32m+[m[32m- `risk`: shipment risk scoring and level classification[m
+[32m+[m[32m- `matching`: carrier matching proposal and acceptance[m
+ [m
+ ## Local Setup[m
+ [m
+[
